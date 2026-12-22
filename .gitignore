@@ -1,0 +1,15 @@
+# Virtual environment (recreate it with: python -m venv .venv)
+.venv/
+
+# Python cache
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Secrets - NEVER upload these
+.env
+
+# Editor / OS clutter
+.vscode/
+Thumbs.db
+.DS_Store
