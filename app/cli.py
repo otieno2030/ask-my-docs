@@ -1,37 +1,29 @@
-"""Compare keyword vs meaning search:
+"""Hybrid search from the terminal:
     python -m app.cli "time off after having a baby"
 """
 import sys
 
-from app.bm25 import BM25
+from app.hybrid import HybridRetriever
 from app.ingest import load_corpus
-from app.vector import VectorIndex
 
 
-def show(title, results, chunks):
-    print(f"--- {title} ---")
-    if not results:
-        print("   (no matches)\n")
-    for rank, (i, score) in enumerate(results, start=1):
-        c = chunks[i]
-
-        print(f"{rank}. [{c.chunk_id}]  score={score:.2f}")
-        print(f"   {c.text[:90]}...")
-    print()
+def fmt_rank(rank):
+    return f"#{rank}" if rank else "--"
 
 
 def main() -> None:
     query = " ".join(sys.argv[1:]) or "How many sick days do I get?"
     chunks = load_corpus("docs")
-    texts = [c.text for c in chunks]
-
-    bm25 = BM25(texts)
-    vectors = VectorIndex(texts)
+    retriever = HybridRetriever([c.text for c in chunks])
 
     print(f"\nQuestion: {query}\n")
-    show("BM25 (keywords)", bm25.search(query, top_k=3), chunks)
-    show("Vector (meaning)", vectors.search(query, top_k=3), chunks)
-
+    print("--- Hybrid (BM25 + Vector, fused with RRF) ---")
+    for pos, (i, score, bm25_rank, vec_rank) in enumerate(retriever.search(query), start=1):
+        c = chunks[i]
+        print(f"{pos}. [{c.chunk_id}]  rrf={score:.4f}   "
+              f"(BM25 {fmt_rank(bm25_rank)}, Vector {fmt_rank(vec_rank)})")
+        print(f"   {c.text[:90]}...")
+    print()
 
 
 if __name__ == "__main__":
