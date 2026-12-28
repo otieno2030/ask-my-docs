@@ -1,26 +1,37 @@
-"""Ask a question from the terminal:
-    python -m app.cli "How many sick days do I get?"
+"""Compare keyword vs meaning search:
+    python -m app.cli "time off after having a baby"
 """
 import sys
 
 from app.bm25 import BM25
 from app.ingest import load_corpus
+from app.vector import VectorIndex
+
+
+def show(title, results, chunks):
+    print(f"--- {title} ---")
+    if not results:
+        print("   (no matches)\n")
+    for rank, (i, score) in enumerate(results, start=1):
+        c = chunks[i]
+
+        print(f"{rank}. [{c.chunk_id}]  score={score:.2f}")
+        print(f"   {c.text[:90]}...")
+    print()
 
 
 def main() -> None:
     query = " ".join(sys.argv[1:]) or "How many sick days do I get?"
-
     chunks = load_corpus("docs")
-    index = BM25([c.text for c in chunks])
+    texts = [c.text for c in chunks]
 
-    print(f"\nQuestion: {query}")
+    bm25 = BM25(texts)
+    vectors = VectorIndex(texts)
 
-    print(f"Searched {len(chunks)} paragraphs\n")
+    print(f"\nQuestion: {query}\n")
+    show("BM25 (keywords)", bm25.search(query, top_k=3), chunks)
+    show("Vector (meaning)", vectors.search(query, top_k=3), chunks)
 
-    for rank, (i, score) in enumerate(index.search(query, top_k=3), start=1):
-        c = chunks[i]
-        print(f"{rank}. [{c.chunk_id}]  score={score:.2f}")
-        print(f"   {c.text}\n")
 
 
 if __name__ == "__main__":
