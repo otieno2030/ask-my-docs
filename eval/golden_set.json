@@ -1,0 +1,27 @@
+[
+  {"id": "sick-days",        "type": "answerable",   "question": "How many sick days do I get?",                          "expected_ids": ["leave_policy.md#p3"],     "must_contain": ["14"]},
+  {"id": "baby",             "type": "answerable",   "question": "time off after having a baby",                          "expected_ids": ["leave_policy.md#p5"],     "must_contain": ["3 months|three months"]},
+  {"id": "paternity",        "type": "answerable",   "question": "How long is paternity leave?",                          "expected_ids": ["leave_policy.md#p5"],     "must_contain": ["2 weeks|two weeks"]},
+  {"id": "annual-leave",     "type": "answerable",   "question": "How many days of annual leave do I get?",               "expected_ids": ["leave_policy.md#p1"],     "must_contain": ["21"]},
+  {"id": "carry-over",       "type": "answerable",   "question": "How much unused annual leave can I carry over?",        "expected_ids": ["leave_policy.md#p2"],     "must_contain": ["5 days|five days"]},
+  {"id": "leave-notice",     "type": "answerable",   "question": "How far in advance must I request leave?",              "expected_ids": ["leave_policy.md#p4"],     "must_contain": ["7 days|seven days"]},
+  {"id": "claim-deadline",   "type": "answerable",   "question": "What is the deadline for submitting an expense claim?", "expected_ids": ["expenses_policy.md#p1"],  "must_contain": ["30 days|thirty days"]},
+  {"id": "mileage",          "type": "answerable",   "question": "What is the mileage rate if I use my own car?",         "expected_ids": ["expenses_policy.md#p2"],  "must_contain": ["30"]},
+  {"id": "meals",            "type": "answerable",   "question": "How much can I spend on meals per day when travelling?", "expected_ids": ["expenses_policy.md#p3"], "must_contain": ["2,500|2500"]},
+  {"id": "alcohol",          "type": "answerable",   "question": "Can I claim alcohol when entertaining clients?",        "expected_ids": ["expenses_policy.md#p3"],  "must_contain": ["never|not"]},
+  {"id": "laptop",           "type": "answerable",   "question": "KSh 20,000",                                            "expected_ids": ["expenses_policy.md#p4"],  "must_contain": ["IT"]},
+  {"id": "claim-payment",    "type": "answerable",   "question": "When will my expense claim be paid?",                   "expected_ids": ["expenses_policy.md#p5"],  "must_contain": ["salary"]},
+  {"id": "wfh",              "type": "answerable",   "question": "Am I allowed to do my job from my house?",              "expected_ids": ["remote_work.md#p1"],      "must_contain": ["2 days|two days"]},
+  {"id": "core-hours",       "type": "answerable",   "question": "What are the core hours?",                              "expected_ids": ["remote_work.md#p2"],      "must_contain": ["10"]},
+  {"id": "home-office",      "type": "answerable",   "question": "Is there an allowance for setting up a home office?",   "expected_ids": ["remote_work.md#p3"],      "must_contain": ["15,000|15000"]},
+  {"id": "cafe-wifi",        "type": "answerable",   "question": "Can I work from a cafe using public Wi-Fi?",            "expected_ids": ["remote_work.md#p4"],      "must_contain": ["VPN"]},
+  {"id": "fully-remote",     "type": "answerable",   "question": "Who approves a fully remote arrangement?",              "expected_ids": ["remote_work.md#p5"],      "must_contain": ["Head of People"]},
+
+  {"id": "share-price",      "type": "unanswerable", "question": "What is the company's share price?",                    "expected_ids": []},
+  {"id": "dress-code",       "type": "unanswerable", "question": "What is the office dress code?",                        "expected_ids": []},
+  {"id": "dogs",             "type": "unanswerable", "question": "Can I bring my dog to the office?",                     "expected_ids": []},
+  {"id": "pension",          "type": "unanswerable", "question": "How much does the company contribute to my pension?",   "expected_ids": []},
+
+  {"id": "paternity-carry",  "type": "trick",        "question": "Can I carry over unused paternity leave?",              "expected_ids": ["leave_policy.md#p2", "leave_policy.md#p5"],
+   "must_not_contain": ["paternity leave can be carried", "paternity leave may be carried", "carry over unused paternity", "carry over paternity"]}
+]
