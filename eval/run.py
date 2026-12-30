@@ -19,15 +19,16 @@ from app.ingest import load_corpus
 
 GOLDEN_SET = Path(__file__).parent / "golden_set.json"
 
-# Minimum acceptable scores. PROVISIONAL: we set the real values after measuring
-# the baseline (rule: measure first, then set the gate a little below what you measured).
+# Quality gates, set from the measured baseline (2026-12-30: every metric at 100%),
+# a little below it to allow small run-to-run variation. Each answerable question = 5.9%.
+# Refusals and the trick question allow NO failures: a hallucinated answer is the worst outcome.
 THRESHOLDS = {
-    "retrieval_hit_at_1": 0.80,     # right paragraph ranked #1
-    "retrieval_recall_at_3": 0.90,  # right paragraph somewhere in what the LLM sees
-    "key_fact_rate": 0.80,          # answer contains the key fact
-    "false_refusal_rate_max": 0.20, # answerable questions it wrongly refused (lower is better)
-    "correct_refusal_rate": 1.00,   # unanswerable questions it correctly refused
-    "trick_pass_rate": 1.00,        # trick questions that avoided the known false claim
+    "retrieval_hit_at_1": 0.88,     # allows up to 2 of 17 misses
+    "retrieval_recall_at_3": 0.94,  # allows 1 miss
+    "key_fact_rate": 0.88,          # allows up to 2 of 17 misses
+    "false_refusal_rate_max": 0.12, # at most 2 of 17 wrong refusals
+    "correct_refusal_rate": 1.00,   # must refuse every unanswerable question
+    "trick_pass_rate": 1.00,        # the paternity hallucination must never return
 }
 
 
