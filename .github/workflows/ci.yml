@@ -15,10 +15,10 @@ jobs:
     steps:
       - name: Get the code
 
-        uses: uses: actions/checkout@v6
+        uses: actions/checkout@v6
 
       - name: Set up Python
-        uses:uses: actions/setup-python@v6
+        uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: pip
@@ -34,7 +34,7 @@ jobs:
 
       # Keep the downloaded AI models between runs, so later runs start faster.
       - name: Cache AI models
-        uses: uses: actions/cache@v5
+        uses: actions/cache@v5
         with:
           path: ~/.cache/huggingface
           key: hf-models-v1
