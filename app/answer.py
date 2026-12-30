@@ -15,9 +15,11 @@ Rules:
 2. After EVERY sentence, add the ID of the source it came from in square brackets,
    copied exactly as shown, for example [handbook.md#p2].
 
-3. If the sources do not contain the answer, reply with exactly this sentence and nothing else:
+3. If the sources answer only part of the question, answer that part.
+4. Only if the sources contain NOTHING relevant to the question, reply with exactly
+   this sentence and nothing else:
    {REFUSAL}
-4. Keep the answer short: 1 to 3 sentences. Do not add advice that is not in the sources.
+5. Keep the answer short: 1 to 3 sentences. Do not add advice that is not in the sources.
 
 Example:
 Sources:
@@ -29,9 +31,9 @@ Answer: Staff get a free lunch on Fridays [handbook.md#p2]."""
 @dataclass
 class Answer:
     text: str
+
     cited_ids: list[str] = field(default_factory=list)
     refused: bool = False
-
     attempts: int = 0
     problems: list[str] = field(default_factory=list)  # problems from the LAST failed attempt
 
@@ -46,9 +48,9 @@ def answer_question(question: str, chunks: list[Chunk], llm, max_attempts: int =
     if not chunks:
         return Answer(text=REFUSAL, refused=True)   # nothing retrieved: don't even ask the model
 
+
     allowed_ids = [c.chunk_id for c in chunks]
     prompt = build_user_prompt(question, chunks)
-
     problems: list[str] = []
 
     for attempt in range(1, max_attempts + 1):
@@ -63,9 +65,9 @@ def answer_question(question: str, chunks: list[Chunk], llm, max_attempts: int =
                 attempts=attempt,
             )
 
+
         # Tell the model exactly what was wrong and ask again.
         feedback = "\n".join(f"- {p}" for p in problems)
-
         prompt = (
             f"{build_user_prompt(question, chunks)}\n\n"
             f"Your previous answer was rejected:\n{text}\n\n"
