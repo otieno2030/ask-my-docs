@@ -1,19 +1,12 @@
-"""Ask a question using the full retrieval pipeline (hybrid + reranking):
-    python -m app.cli "time off after having a baby"
+"""Ask My Docs - answers HR questions from the documents, with enforced citations:
+    python -m app.cli "How many sick days do I get?"
 """
 import sys
 
+from app.answer import answer_question
 from app.ingest import load_corpus
+from app.llm import OllamaLLM
 from app.pipeline import Retriever
-
-
-def movement(new_pos: int, old_pos: int) -> str:
-    if old_pos > new_pos:
-        return f"up from #{old_pos}"
-    if old_pos < new_pos:
-        return f"down from #{old_pos}"
-    return "unchanged"
-
 
 
 def main() -> None:
@@ -21,15 +14,29 @@ def main() -> None:
     chunks = load_corpus("docs")
     retriever = Retriever(chunks)
 
-    print(f"\nQuestion: {query}\n")
-    print("--- Top results (hybrid search -> cross-encoder rerank) ---")
-    for pos, (i, score, hybrid_pos) in enumerate(retriever.search(query), start=1):
-        c = chunks[i]
-        print(f"{pos}. [{c.chunk_id}]  rerank={score:.2f}   "
-              f"({movement(pos, hybrid_pos)} in hybrid)")
-        print(f"   {c.text[:90]}...")
-    print()
+    # Steps 1-4: find the 3 best paragraphs.
+    results = retriever.search(query, top_k=3)
+    top_chunks = [chunks[i] for i, *_ in results]
 
+    # Step 5: write an answer from them, with citations checked by code.
+    answer = answer_question(query, top_chunks, OllamaLLM())
+
+    print(f"\nQuestion: {query}\n")
+    print(f"Answer: {answer.text}\n")
+
+    if answer.cited_ids:
+        print("Sources:")
+        by_id = {c.chunk_id: c for c in top_chunks}
+        for cid in answer.cited_ids:
+            print(f"  [{cid}] {by_id[cid].text}")
+        print()
+
+    # Debug info for you, the developer:
+    print(f"(attempts: {answer.attempts} | retrieved: {', '.join(c.chunk_id for c in top_chunks)})")
+    if answer.problems:
+        print("Refused because the model's last answer failed these checks:")
+        for p in answer.problems:
+            print(f"  - {p}")
 
 
 if __name__ == "__main__":

@@ -33,3 +33,12 @@ def test_right_paragraph_ranks_first_after_rerank(retriever, question, expected_
     top_ids = [CHUNKS[i].chunk_id for i, *_ in results]
 
     assert top_ids[0] == expected_id, f"Got {top_ids}"
+
+    
+
+def test_irrelevant_candidates_are_filtered_out(retriever):
+    # Regression test for the 'unused PATERNITY leave can be carried over' hallucination:
+    # only maternity (#p5) is close enough to the best score to reach the LLM.
+    results = retriever.search("time off after having a baby", top_k=3)
+    kept_ids = [CHUNKS[i].chunk_id for i, *_ in results]
+    assert kept_ids == ["leave_policy.md#p5"], f"Got {kept_ids}"
